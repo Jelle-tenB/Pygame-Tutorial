@@ -14,16 +14,51 @@ class Game:
 
         #clock hold the FPS
         self.clock = pygame.time.Clock()
+        
+        #loads the image of the cloud
+        self.img = pygame.image.load('data/images/clouds/cloud_1.png')
+        #set colorkey to make the background of the image transparent
+        self.img.set_colorkey((0, 0, 0))
+        
+        self.img_pos = [160, 260]
+        self.movement = [False, False]
+        
+        #collision detection area for the cloud, defined as a rectangle with x, y, width, and height
+        self.collision_area = pygame.Rect(50, 50, 300, 50)
 
 
     def run(self):
         while True:
+            #clears the screen by filling it with a color.
+            self.screen.fill((14, 219, 248))
+            #updates the position of the cloud based on the movement flags
+            self.img_pos[1] += (self.movement[1] - self.movement[0]) * 5
+            #displays the image of the cloud on the screen at the position specified by img_pos
+            self.screen.blit(self.img, self.img_pos)
+            
+            #Creates a rectangle that represents the area of the cloud image on the screen. This rectangle is used for collision detection.
+            img_r = pygame.Rect(self.img_pos[0], self.img_pos[1], self.img.get_width(), self.img.get_height())
+            #shortcut:
+            #pygame.Rect(*self.img_pos, *self.img.get_size())
+            
             #need to check for inputs otherwise the game will not respond to any inputs
             for event in pygame.event.get():
                 #Lets you quit the game when you click the X button on the window
                 if event.type == pygame.QUIT:
                     pygame.quit()
                     sys.exit()
+                
+                #Checks if buttons are pressed
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_UP:
+                        self.movement[0] = True
+                    if event.key == pygame.K_DOWN:
+                        self.movement[1] = True
+                if event.type == pygame.KEYUP:
+                    if event.key == pygame.K_UP:
+                        self.movement[0] = False
+                    if event.key == pygame.K_DOWN:
+                        self.movement[1] = False
             
             #need to update to show the changes on the screen
             pygame.display.update()
