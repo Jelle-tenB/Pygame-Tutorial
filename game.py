@@ -2,6 +2,11 @@ import sys
 
 import pygame
 
+from scripts.utils import load_image, load_images
+from scripts.entities import PhysicsEntity
+from scripts.tilemap import Tilemap
+
+
 class Game:
     def __init__(self):
         pygame.init()
@@ -11,35 +16,37 @@ class Game:
 
         #sets the size of the window
         self.screen = pygame.display.set_mode((640, 480))
+        #Display surface is a surface that is used to draw on the screen. It is the surface that is displayed on the screen.
+        #Render everything to a smaller surface and then scale it up to the screen. This is done to make the game look pixelated and retro.
+        self.display = pygame.Surface((320, 240))
 
         #clock hold the FPS
         self.clock = pygame.time.Clock()
         
-        #loads the image of the cloud
-        self.img = pygame.image.load('data/images/clouds/cloud_1.png')
-        #set colorkey to make the background of the image transparent
-        self.img.set_colorkey((0, 0, 0))
-        
-        self.img_pos = [160, 260]
         self.movement = [False, False]
         
-        #collision detection area for the cloud, defined as a rectangle with x, y, width, and height
-        self.collision_area = pygame.Rect(50, 50, 300, 50)
+        self.assets = {
+                    'decor': load_images('tiles/decor'),
+                    'grass': load_images('tiles/grass'),
+                    'large_decor': load_images('tiles/large_decor'),
+                    'stone': load_images('tiles/stone'),
+                    'player': load_image('entities/player.png')
+                }
+        
+        self.player = PhysicsEntity(self, 'player', (50, 50), (8, 15))
+        
+        self.tilemap = Tilemap(self, tile_size=16)
 
 
     def run(self):
         while True:
             #clears the screen by filling it with a color.
-            self.screen.fill((14, 219, 248))
-            #updates the position of the cloud based on the movement flags
-            self.img_pos[1] += (self.movement[1] - self.movement[0]) * 5
-            #displays the image of the cloud on the screen at the position specified by img_pos
-            self.screen.blit(self.img, self.img_pos)
+            self.display.fill((14, 219, 248))
             
-            #Creates a rectangle that represents the area of the cloud image on the screen. This rectangle is used for collision detection.
-            img_r = pygame.Rect(self.img_pos[0], self.img_pos[1], self.img.get_width(), self.img.get_height())
-            #shortcut:
-            #pygame.Rect(*self.img_pos, *self.img.get_size())
+            self.tilemap.render(self.display)
+            
+            self.player.update(self.tilemap, (self.movement[1] - self.movement[0], 0))
+            self.player.render(self.display)
             
             #need to check for inputs otherwise the game will not respond to any inputs
             for event in pygame.event.get():
@@ -50,16 +57,20 @@ class Game:
                 
                 #Checks if buttons are pressed
                 if event.type == pygame.KEYDOWN:
-                    if event.key == pygame.K_UP:
+                    if event.key == pygame.K_LEFT:
                         self.movement[0] = True
-                    if event.key == pygame.K_DOWN:
+                    if event.key == pygame.K_RIGHT:
                         self.movement[1] = True
-                if event.type == pygame.KEYUP:
                     if event.key == pygame.K_UP:
+                        self.player.velocity[1] = -3
+                if event.type == pygame.KEYUP:
+                    if event.key == pygame.K_LEFT:
                         self.movement[0] = False
-                    if event.key == pygame.K_DOWN:
+                    if event.key == pygame.K_RIGHT:
                         self.movement[1] = False
             
+            #Scale the display surface to the size of the screen and blit it to the screen
+            self.screen.blit(pygame.transform.scale(self.display, self.screen.get_size()), (0, 0))
             #need to update to show the changes on the screen
             pygame.display.update()
             #clock sets the FPS to 60

@@ -1,7 +1,10 @@
 {
     "cSpell.words": [
         "blit",
+        "colliderect",
         "colorkey",
-        "KEYUP"
+        "KEYUP",
+        "rects",
+        "tilemap"
     ]
 }
