@@ -1,9 +1,15 @@
 {
     "cSpell.words": [
         "blit",
+        "centerx",
+        "centery",
         "colliderect",
         "colorkey",
+        "hitbox",
         "KEYUP",
+        "MOUSEBUTTONUP",
+        "mpos",
+        "offgrid",
         "rects",
         "tilemap"
     ]

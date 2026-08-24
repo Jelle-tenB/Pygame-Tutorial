@@ -1,0 +1,138 @@
+import sys
+
+import pygame
+
+from scripts.utils import load_images
+from scripts.tilemap import Tilemap
+
+RENDER_SCALE = 2.0
+
+
+class Editor:
+    def __init__(self):
+        pygame.init()
+
+        #sets the title of the window
+        pygame.display.set_caption("Editor")
+
+        #sets the size of the window
+        self.screen = pygame.display.set_mode((640, 480))
+        #Display surface is a surface that is used to draw on the screen. It is the surface that is displayed on the screen.
+        #Render everything to a smaller surface and then scale it up to the screen. This is done to make the game look pixelated and retro.
+        self.display = pygame.Surface((320, 240))
+
+        #clock hold the FPS
+        self.clock = pygame.time.Clock()
+        
+        self.assets = {
+                    'decor': load_images('tiles/decor'),
+                    'grass': load_images('tiles/grass'),
+                    'large_decor': load_images('tiles/large_decor'),
+                    'stone': load_images('tiles/stone'),
+                }
+        
+        self.movement = [False, False, False, False]
+        
+        self.tilemap = Tilemap(self, tile_size=16)
+        
+        # Starts "camera" at this location
+        self.scroll = [0, 0]
+        
+        self.tile_list = list(self.assets)
+        self.tile_group = 0
+        self.tile_variant = 0
+        
+        self.clicking = False
+        self.right_clicking = False
+        self.shift = False
+
+
+    def run(self):
+        while True:
+            #clears the screen by filling it with an image.
+            self.display.fill((0, 0, 0))
+            
+            render_scroll = (int(self.scroll[0]), int(self.scroll[1]))
+            
+            self.tilemap.render(self.display, offset=render_scroll)
+            
+            current_tile_img = self.assets[self.tile_list[self.tile_group]][self.tile_variant].copy()
+            current_tile_img.set_alpha(100)
+            
+            mpos = pygame.mouse.get_pos()
+            mpos = (mpos[0] / RENDER_SCALE, mpos[1] / RENDER_SCALE)
+            tile_pos = (int((mpos[0] + self.scroll[0]) // self.tilemap.tile_size), int((mpos[1] + self.scroll[1]) // self.tilemap.tile_size))
+            
+            if self.clicking:
+                self.tilemap.tilemap[str(tile_pos[0]) + ';' + str(tile_pos[1])] = {'type': self.tile_list[self.tile_group], 'variant': self.tile_variant, 'pos': tile_pos}
+            if self.right_clicking:
+                tile_loc = str(tile_pos[0] + ';' + str(tile_pos[1]))
+                if tile_loc in self.tilemap.tilemap:
+                    del self.tilemap[tile_loc]
+            
+            self.display.blit(current_tile_img, (5, 5))
+            
+            #need to check for inputs otherwise the game will not respond to any inputs
+            for event in pygame.event.get():
+                #Lets you quit the game when you click the X button on the window
+                if event.type == pygame.QUIT:
+                    pygame.quit()
+                    sys.exit()
+                
+                #Checks if buttons are pressed
+                if event.type == pygame.MOUSEBUTTONDOWN:
+                    if event.button == 1:
+                        self.clicking = True
+                    if event.button == 3:
+                        self.right_clicking = True
+                    if self.shift:
+                        if event.button == 4:
+                            self.tile_variant = (self.tile_variant - 1) % len(self.assets[self.tile_list[self.tile_group]])
+                        if event.button == 5:
+                            self.tile_variant = (self.tile_variant + 1) % len(self.assets[self.tile_list[self.tile_group]])
+                    else:
+                        if event.button == 4:
+                            self.tile_group = (self.tile_group - 1) % len(self.tile_list)
+                            self.tile_variant = 0
+                        if event.button == 5:
+                            self.tile_group = (self.tile_group + 1) % len(self.tile_list)
+                            self.tile_variant = 0
+                if event.type == pygame.MOUSEBUTTONUP:
+                    if event.button == 1:
+                        self.clicking = False
+                    if event.button == 3:
+                        self.right_clicking = False
+                    
+                        
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_LEFT:
+                        self.movement[0] = True
+                    if event.key == pygame.K_RIGHT:
+                        self.movement[1] = True
+                    if event.key == pygame.K_UP:
+                        self.movement[2] = True
+                    if event.key == pygame.K_DOWN:
+                        self.movement[3] = True
+                    if event.key == pygame.K_LSHIFT:
+                        self.shift = True
+                if event.type == pygame.KEYUP:
+                    if event.key == pygame.K_LEFT:
+                        self.movement[0] = False
+                    if event.key == pygame.K_RIGHT:
+                        self.movement[1] = False
+                    if event.key == pygame.K_UP:
+                        self.movement[2] = False
+                    if event.key == pygame.K_DOWN:
+                        self.movement[3] = False
+                    if event.key == pygame.K_LSHIFT:
+                        self.shift = False
+            
+            #Scale the display surface to the size of the screen and blit it to the screen
+            self.screen.blit(pygame.transform.scale(self.display, self.screen.get_size()), (0, 0))
+            #need to update to show the changes on the screen
+            pygame.display.update()
+            #clock sets the FPS to 60
+            self.clock.tick(60)
+
+
+Editor().run()
