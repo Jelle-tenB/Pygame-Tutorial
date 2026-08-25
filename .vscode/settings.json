@@ -1,8 +1,10 @@
 {
     "cSpell.words": [
+        "autotile",
         "blit",
         "centerx",
         "centery",
+        "collidepoint",
         "colliderect",
         "colorkey",
         "hitbox",
@@ -10,6 +12,7 @@
         "MOUSEBUTTONUP",
         "mpos",
         "offgrid",
+        "ongrid",
         "rects",
         "tilemap"
     ]
