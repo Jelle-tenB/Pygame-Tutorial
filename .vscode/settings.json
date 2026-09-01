@@ -13,6 +13,7 @@
         "mpos",
         "offgrid",
         "ongrid",
+        "pvelocity",
         "rects",
         "tilemap"
     ]
